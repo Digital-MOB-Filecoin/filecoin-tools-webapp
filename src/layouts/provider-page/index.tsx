@@ -21,7 +21,8 @@ export function ProviderPage() {
   const numericId = providerId.toLowerCase().startsWith('f0') ? providerId.slice(2) : providerId;
   const displayId = `f0${numericId}`;
 
-  const { data, status, isError } = useProviderSectors({ providerId });
+  const { data, status, isError, hasNextPage, fetchNextPage, isFetchingNextPage } =
+    useProviderSectors({ providerId });
 
   return (
     <Layout as="main">
@@ -41,10 +42,13 @@ export function ProviderPage() {
         <SC.TableContainer>
           <SectorsTable
             title="Sectors"
-            data={data}
+            pages={data?.pages}
             status={status}
             error={isError}
             hideColumns={['actorId']}
+            hasMore={hasNextPage}
+            onLoadMore={() => fetchNextPage()}
+            loadingMore={isFetchingNextPage}
           />
         </SC.TableContainer>
       </SC.DealInfoContainer>

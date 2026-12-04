@@ -7,10 +7,17 @@ import { useNetworks } from 'src/contexts/network-provider';
 type TApiSector = {
   actor_id: number;
   sector_id: number;
-  piece_id: number;
-  state: 0 | 1 | 2;
-  bytes_power: string;
+  piece_cid: string;
+  piece_log2_size: number;
+  lifecycle_id: number;
+  is_alive: boolean;
+  proving_state: number;
+  is_proving: boolean;
+  deadline_idx: number | null;
+  scheduled_expiry_epoch: number | null;
+  kib_power: number;
   afil_pledge: string;
+  lifecycle_epoch: number;
 };
 
 export function useSector({
@@ -44,10 +51,17 @@ export function useSector({
       return {
         actorId: item.actor_id,
         sectorId: item.sector_id,
-        pieceId: item.piece_id,
-        state: item.state,
-        bytesPower: item.bytes_power,
+        pieceCid: item.piece_cid,
+    pieceLog2Size: item.piece_log2_size,
+        lifecycleId: item.lifecycle_id,
+        isAlive: item.is_alive,
+        provingState: item.proving_state,
+        isProving: item.is_proving,
+        deadlineIdx: item.deadline_idx,
+        scheduledExpiryEpoch: item.scheduled_expiry_epoch,
+        kibPower: item.kib_power,
         afilPledge: item.afil_pledge,
+        lifecycleEpoch: item.lifecycle_epoch,
       };
     },
   });

@@ -4,6 +4,12 @@ import styled from 'styled-components';
 
 import { sBody, themeColors, xlBody } from 'src/styles/global';
 
+export const SubValue = styled.div`
+  ${sBody};
+  color: ${themeColors.gray['500']};
+  margin-top: 2px;
+`;
+
 export const DealInfoContainer = styled.div`
   margin: 64px 0;
 `;

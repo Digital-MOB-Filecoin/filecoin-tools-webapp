@@ -1,13 +1,17 @@
 import { SyntheticEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { SectorsTable } from 'src/components/deals-table';
 import { Layout } from 'src/layouts/common/styles';
+import { useRecentSectors } from 'src/queries/useRecentSectors.ts';
 import { getProviderSectorsLink, getSectorsByPieceLink } from 'src/routes';
 
 import * as SC from './styles';
 
 export function DashboardPage() {
   const navigate = useNavigate();
+  const { data, status, isError, hasNextPage, fetchNextPage, isFetchingNextPage } =
+    useRecentSectors();
 
   const handleSearch = (e: SyntheticEvent<HTMLFormElement, SubmitEvent>) => {
     e.preventDefault();
@@ -52,7 +56,20 @@ export function DashboardPage() {
           </SC.SearchBarContainer>
         </SC.TitleContainer>
       </SC.TilesBg>
-      <Layout as="main" />
+      <Layout as="main">
+        <SC.TableContainer>
+          <SectorsTable
+            title="Recent sectors"
+            pages={data?.pages}
+            status={status}
+            error={isError}
+            hasMore={hasNextPage}
+            onLoadMore={() => fetchNextPage()}
+            loadingMore={isFetchingNextPage}
+            storageKey="recent-sectors-columns"
+          />
+        </SC.TableContainer>
+      </Layout>
     </>
   );
 }

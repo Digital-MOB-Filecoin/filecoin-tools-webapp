@@ -1,7 +1,6 @@
 import { Fragment, ReactNode, useState } from 'react';
 
 import { Icon } from 'src/components/icon';
-import { TABLE_LIMIT } from 'src/constant.ts';
 
 // import { useSkipFirstRun } from 'src/hooks/utils.ts';
 import * as SC from './styles';
@@ -27,6 +26,8 @@ interface Props {
   error: boolean;
   // onSortChange(columnId: string, direction: SC.SortDirection): void;
   onLoadMore?(): void;
+  hasMore?: boolean;
+  loadingMore?: boolean;
   filters?: ReactNode;
   [rest: string]: unknown;
 }
@@ -84,6 +85,8 @@ export function Table({
   rowsMaxHeight,
   // onSortChange,
   onLoadMore,
+  hasMore,
+  loadingMore,
   filters,
   ...rest
 }: Props) {
@@ -153,12 +156,8 @@ export function Table({
         <SC.LoadMoreButton
           variation="secondary"
           onClick={onLoadMore}
-          disabled={
-            status === 'pending' ||
-            !rows?.[rows?.length - 1]?.data?.length ||
-            rows?.[0]?.data?.length < TABLE_LIMIT
-          }>
-          Load More
+          disabled={loadingMore || !hasMore}>
+          {loadingMore ? 'Loading...' : 'Load more'}
         </SC.LoadMoreButton>
       )}
     </>

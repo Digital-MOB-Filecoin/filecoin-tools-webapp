@@ -19,7 +19,8 @@ export function PiecePage() {
   }
 
   const decodedCid = decodeURIComponent(pieceCid);
-  const { data, status, isError } = useSectorsByPiece({ pieceCid: decodedCid });
+  const { data, status, isError, hasNextPage, fetchNextPage, isFetchingNextPage } =
+    useSectorsByPiece({ pieceCid: decodedCid });
 
   return (
     <Layout as="main">
@@ -39,9 +40,12 @@ export function PiecePage() {
         <SC.TableContainer>
           <SectorsTable
             title="Sectors"
-            data={data}
+            pages={data?.pages}
             status={status}
             error={isError}
+            hasMore={hasNextPage}
+            onLoadMore={() => fetchNextPage()}
+            loadingMore={isFetchingNextPage}
           />
         </SC.TableContainer>
       </SC.DealInfoContainer>

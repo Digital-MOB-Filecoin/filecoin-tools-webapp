@@ -1,47 +1,79 @@
-import { useQuery } from '@tanstack/react-query';
-
-import * as assert from 'src/utils/assert';
+import { useInfiniteQuery } from '@tanstack/react-query';
 
 import { useNetworks } from 'src/contexts/network-provider';
+import * as assert from 'src/utils/assert';
 
 type TApiSector = {
   actor_id: number;
   sector_id: number;
-  piece_id: number;
-  state: 0 | 1 | 2;
-  bytes_power: string;
+  piece_cid: string;
+  piece_log2_size: number;
+  lifecycle_id: number;
+  is_alive: boolean;
+  proving_state: number;
+  is_proving: boolean;
+  deadline_idx: number | null;
+  scheduled_expiry_epoch: number | null;
+  kib_power: number;
   afil_pledge: string;
+  lifecycle_epoch: number;
+};
+
+type TApiPage = {
+  data: TApiSector[];
+  limit: number;
+  offset: number;
+};
+
+export type TPage = {
+  data: TSector[];
+  limit: number;
+  offset: number;
 };
 
 function mapSector(item: TApiSector): TSector {
   return {
     actorId: item.actor_id,
     sectorId: item.sector_id,
-    pieceId: item.piece_id,
-    state: item.state,
-    bytesPower: item.bytes_power,
+    pieceCid: item.piece_cid,
+    pieceLog2Size: item.piece_log2_size,
+    lifecycleId: item.lifecycle_id,
+    isAlive: item.is_alive,
+    provingState: item.proving_state,
+    isProving: item.is_proving,
+    deadlineIdx: item.deadline_idx,
+    scheduledExpiryEpoch: item.scheduled_expiry_epoch,
+    kibPower: item.kib_power,
     afilPledge: item.afil_pledge,
+    lifecycleEpoch: item.lifecycle_epoch,
   };
 }
 
 export function useSectorsByPiece({ pieceCid }: { pieceCid?: string }) {
   const { selectedNetwork } = useNetworks();
 
-  return useQuery<TSector[]>({
+  return useInfiniteQuery<TPage>({
     enabled: !!pieceCid,
     queryKey: ['useSectorsByPiece', pieceCid, selectedNetwork.id],
-    queryFn: async () => {
+    queryFn: async ({ pageParam }) => {
       assert.ok(pieceCid, '"pieceCid" is required.');
-
       const path = `sectors/by-piece/${encodeURIComponent(pieceCid)}`;
       const url = new URL(path, selectedNetwork.apiUrl);
-
+      url.searchParams.set('limit', '30');
+      url.searchParams.set('offset', String(pageParam));
       const response = await fetch(url);
       assert.ok(response.ok, `Failed to fetch '${path}'.`);
-
-      const result = (await response.json()) as TApiSector[];
-
-      return result.map(mapSector);
+      const result = (await response.json()) as TApiPage;
+      return {
+        data: result.data.map(mapSector),
+        limit: result.limit,
+        offset: result.offset,
+      };
     },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) =>
+      lastPage.data.length === lastPage.limit
+        ? lastPage.offset + lastPage.limit
+        : undefined,
   });
 }

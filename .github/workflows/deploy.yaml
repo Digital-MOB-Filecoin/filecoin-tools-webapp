@@ -1,0 +1,21 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: c-nfra/build-fe@main
+        with:
+          aws-access-key: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+          aws-s3-name: production-new-filecoin-tools
+          aws-cloudfront-name: new.filecoin.tools
+          build-command: npm
+          build-path: dist
+          build-envs: |
+            VITE_API_URL=https://api.filecoin.tools/api/

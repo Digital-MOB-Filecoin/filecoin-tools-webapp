@@ -5,5 +5,5 @@ export function formatFileSize(value?: string) {
     return '--';
   }
 
-  return filesize(value);
+  return filesize(value, { standard: 'iec' });
 }

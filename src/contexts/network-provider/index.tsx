@@ -27,17 +27,19 @@ interface TContext {
   dateToHeight: (date: Date | string | number) => number | null;
 }
 
+const apiUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/';
+
 const networks: TContext['networks'] = [
   {
     id: 'mainnet',
     name: 'Mainnet',
-    apiUrl: 'http://localhost:8080/',
+    apiUrl,
     epochStartDate: fromUnixTime(1598306400),
   },
   {
     id: 'calibration',
     name: 'Calibration',
-    apiUrl: 'http://localhost:8080/',
+    apiUrl,
     epochStartDate: fromUnixTime(1667326380),
   },
 ];
