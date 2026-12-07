@@ -49,18 +49,25 @@ function mapSector(item: TApiSector): TSector {
   };
 }
 
-export function useSectorsByPiece({ pieceCid }: { pieceCid?: string }) {
+export function useSectorsByPiece({
+  pieceCid,
+  includeInactive = false,
+}: {
+  pieceCid?: string;
+  includeInactive?: boolean;
+}) {
   const { selectedNetwork } = useNetworks();
 
   return useInfiniteQuery<TPage>({
     enabled: !!pieceCid,
-    queryKey: ['useSectorsByPiece', pieceCid, selectedNetwork.id],
+    queryKey: ['useSectorsByPiece', pieceCid, selectedNetwork.id, includeInactive],
     queryFn: async ({ pageParam }) => {
       assert.ok(pieceCid, '"pieceCid" is required.');
       const path = `sectors/by-piece/${encodeURIComponent(pieceCid)}`;
       const url = new URL(path, selectedNetwork.apiUrl);
       url.searchParams.set('limit', '30');
       url.searchParams.set('offset', String(pageParam));
+      if (includeInactive) url.searchParams.set('include_inactive', 'true');
       const response = await fetch(url);
       assert.ok(response.ok, `Failed to fetch '${path}'.`);
       const result = (await response.json()) as TApiPage;

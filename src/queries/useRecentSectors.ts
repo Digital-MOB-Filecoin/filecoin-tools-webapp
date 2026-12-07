@@ -49,15 +49,16 @@ function mapSector(item: TApiSector): TSector {
   };
 }
 
-export function useRecentSectors() {
+export function useRecentSectors({ includeInactive = false }: { includeInactive?: boolean } = {}) {
   const { selectedNetwork } = useNetworks();
 
   return useInfiniteQuery<TPage>({
-    queryKey: ['useRecentSectors', selectedNetwork.id],
+    queryKey: ['useRecentSectors', selectedNetwork.id, includeInactive],
     queryFn: async ({ pageParam }) => {
       const url = new URL('sectors/recent', selectedNetwork.apiUrl);
       url.searchParams.set('limit', '30');
       url.searchParams.set('offset', String(pageParam));
+      if (includeInactive) url.searchParams.set('include_inactive', 'true');
       const response = await fetch(url);
       assert.ok(response.ok, `Failed to fetch 'sectors/recent'.`);
       const result = (await response.json()) as TApiPage;

@@ -1,7 +1,7 @@
 import * as SC from './styles';
 
 interface Props {
-  status?: 'active' | 'inactive';
+  status?: 'active' | 'inactive' | 'terminated';
 
   [props: string]: any;
 }
@@ -12,6 +12,8 @@ const getStatusText = (status: Props['status']) => {
       return 'Active';
     case 'inactive':
       return 'Inactive';
+    case 'terminated':
+      return 'Terminated';
     default:
       return 'Unknown';
   }

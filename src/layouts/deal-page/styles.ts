@@ -10,6 +10,16 @@ export const SubValue = styled.div`
   margin-top: 2px;
 `;
 
+export const EventTypeBadge = styled.span`
+  ${sBody};
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  color: ${themeColors.gray['500']};
+  background: ${themeColors.hex2Rgba(themeColors.gray['500'], 0.06)};
+  flex-shrink: 0;
+`;
+
 export const DealInfoContainer = styled.div`
   margin: 64px 0;
 `;

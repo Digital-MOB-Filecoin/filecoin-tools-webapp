@@ -49,12 +49,18 @@ function mapSector(item: TApiSector): TSector {
   };
 }
 
-export function useProviderSectors({ providerId }: { providerId?: string }) {
+export function useProviderSectors({
+  providerId,
+  includeInactive = false,
+}: {
+  providerId?: string;
+  includeInactive?: boolean;
+}) {
   const { selectedNetwork } = useNetworks();
 
   return useInfiniteQuery<TPage>({
     enabled: !!providerId,
-    queryKey: ['useProviderSectors', providerId, selectedNetwork.id],
+    queryKey: ['useProviderSectors', providerId, selectedNetwork.id, includeInactive],
     queryFn: async ({ pageParam }) => {
       assert.ok(providerId, '"providerId" is required.');
       const numericId = providerId.toLowerCase().startsWith('f0')
@@ -64,6 +70,7 @@ export function useProviderSectors({ providerId }: { providerId?: string }) {
       const url = new URL(path, selectedNetwork.apiUrl);
       url.searchParams.set('limit', '30');
       url.searchParams.set('offset', String(pageParam));
+      if (includeInactive) url.searchParams.set('include_inactive', 'true');
       const response = await fetch(url);
       assert.ok(response.ok, `Failed to fetch '${path}'.`);
       const result = (await response.json()) as TApiPage;

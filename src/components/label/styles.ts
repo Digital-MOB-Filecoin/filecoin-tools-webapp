@@ -2,7 +2,7 @@ import styled from 'styled-components';
 
 import { sBody, themeColors } from 'src/styles/global';
 
-export const Container = styled.div<{ $status?: 'active' | 'inactive' }>`
+export const Container = styled.div<{ $status?: 'active' | 'inactive' | 'terminated' }>`
   height: 24px;
   width: 66px;
   padding: 4px 12px;

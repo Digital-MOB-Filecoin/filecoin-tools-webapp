@@ -3,6 +3,8 @@ import { Navigate, useParams } from 'react-router-dom';
 import { CopyButton } from 'src/components/copy-button';
 import { SectorsTable } from 'src/components/deals-table';
 import { ShareButton } from 'src/components/share-button';
+import { ToggleFilter } from 'src/components/toggle-filter';
+import { useLocalStorageToggle } from 'src/hooks/useLocalStorageToggle';
 import { Layout } from 'src/layouts/common/styles';
 import { useSectorsByPiece } from 'src/queries/useSectorsByPiece.ts';
 import { ROUTES, pieceCidPattern } from 'src/routes';
@@ -19,8 +21,9 @@ export function PiecePage() {
   }
 
   const decodedCid = decodeURIComponent(pieceCid);
+  const [showTerminated, setShowTerminated] = useLocalStorageToggle('sectors-show-terminated');
   const { data, status, isError, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useSectorsByPiece({ pieceCid: decodedCid });
+    useSectorsByPiece({ pieceCid: decodedCid, includeInactive: showTerminated });
 
   return (
     <Layout as="main">
@@ -46,6 +49,13 @@ export function PiecePage() {
             hasMore={hasNextPage}
             onLoadMore={() => fetchNextPage()}
             loadingMore={isFetchingNextPage}
+            filters={
+              <ToggleFilter
+                label="Show terminated sectors"
+                checked={showTerminated}
+                onChange={setShowTerminated}
+              />
+            }
           />
         </SC.TableContainer>
       </SC.DealInfoContainer>

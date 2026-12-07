@@ -3,6 +3,8 @@ import { Navigate, useParams } from 'react-router-dom';
 import { CopyButton } from 'src/components/copy-button';
 import { SectorsTable } from 'src/components/deals-table';
 import { ShareButton } from 'src/components/share-button';
+import { ToggleFilter } from 'src/components/toggle-filter';
+import { useLocalStorageToggle } from 'src/hooks/useLocalStorageToggle';
 import { Layout } from 'src/layouts/common/styles';
 import { useProviderSectors } from 'src/queries/useProviderSectors.ts';
 import { ROUTES, providerIdPattern } from 'src/routes';
@@ -21,8 +23,9 @@ export function ProviderPage() {
   const numericId = providerId.toLowerCase().startsWith('f0') ? providerId.slice(2) : providerId;
   const displayId = `f0${numericId}`;
 
+  const [showTerminated, setShowTerminated] = useLocalStorageToggle('sectors-show-terminated');
   const { data, status, isError, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useProviderSectors({ providerId });
+    useProviderSectors({ providerId, includeInactive: showTerminated });
 
   return (
     <Layout as="main">
@@ -49,6 +52,14 @@ export function ProviderPage() {
             hasMore={hasNextPage}
             onLoadMore={() => fetchNextPage()}
             loadingMore={isFetchingNextPage}
+            storageKey="provider-sectors-columns"
+            filters={
+              <ToggleFilter
+                label="Show terminated sectors"
+                checked={showTerminated}
+                onChange={setShowTerminated}
+              />
+            }
           />
         </SC.TableContainer>
       </SC.DealInfoContainer>

@@ -7,6 +7,7 @@ import { ShareButton } from 'src/components/share-button';
 import { useNetworks } from 'src/contexts/network-provider';
 import { Layout } from 'src/layouts/common/styles';
 import { useSector } from 'src/queries/useSector.ts';
+import { useTypes } from 'src/queries/useTypes.ts';
 import { ROUTES, getProviderSectorsLink, getSectorsByPieceLink, providerIdPattern, sectorIdPattern } from 'src/routes';
 import { formatAttoFil } from 'src/utils/functions/format-attoFil.ts';
 import { formatDate } from 'src/utils/functions/format-date.ts';
@@ -31,6 +32,7 @@ export function SectorPage() {
   const displayId = `f0${numericId}`;
 
   const { data, error, isLoading, isError, isSuccess } = useSector({ providerId, sectorId });
+  const { data: types } = useTypes();
 
   return (
     <Layout as="main">
@@ -42,7 +44,7 @@ export function SectorPage() {
             <SC.DealIdRow>
               <SC.H3>{sectorId}</SC.H3>
               <CopyButton copyValue={sectorId} />
-              {isSuccess && <Label status={data.isAlive ? 'active' : 'inactive'} />}
+              {isSuccess && <Label status={data.isAlive ? 'active' : 'terminated'} />}
             </SC.DealIdRow>
           </SC.DealIdContainer>
           <ShareButton link={window.location.href} />
@@ -128,14 +130,23 @@ export function SectorPage() {
               loading={isLoading}
             />
             <Card
-              title="Last Lifecycle Event"
-              infoTooltip="Chain epoch of the most recent lifecycle state change for this sector."
-              value={data?.lifecycleEpoch != null ? String(data.lifecycleEpoch) : '--'}
+              title="Last State Change"
+              infoTooltip="Lifecycle event and chain epoch of the most recent state change for this sector."
+              value={data?.lifecycleEpoch ? String(data.lifecycleEpoch) : '--'}
               valueAsNode={
-                data?.lifecycleEpoch != null ? (
+                data ? (
                   <div>
-                    <div>{formatDate(heightToDate(data.lifecycleEpoch))}</div>
-                    <SC.SubValue>epoch {data.lifecycleEpoch}</SC.SubValue>
+                    {data.lifecycleId > 0 && types?.sectorLifecycleTypes.get(data.lifecycleId) && (
+                      <SC.EventTypeBadge style={{ marginBottom: 4 }}>
+                        {`Sector ${types.sectorLifecycleTypes.get(data.lifecycleId)}`}
+                      </SC.EventTypeBadge>
+                    )}
+                    {data.lifecycleEpoch ? (
+                      <>
+                        <div>{formatDate(heightToDate(data.lifecycleEpoch))}</div>
+                        <SC.SubValue>epoch {data.lifecycleEpoch}</SC.SubValue>
+                      </>
+                    ) : '--'}
                   </div>
                 ) : '--'
               }
