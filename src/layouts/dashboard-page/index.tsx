@@ -6,7 +6,7 @@ import { ToggleFilter } from 'src/components/toggle-filter';
 import { useLocalStorageToggle } from 'src/hooks/useLocalStorageToggle';
 import { Layout } from 'src/layouts/common/styles';
 import { useRecentSectors } from 'src/queries/useRecentSectors.ts';
-import { getProviderSectorsLink, getSectorsByPieceLink } from 'src/routes';
+import { getSearchLink } from 'src/routes';
 
 import * as SC from './styles';
 
@@ -20,17 +20,8 @@ export function DashboardPage() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const query = ((formData.get('search') as string) ?? '').trim();
-
     if (!query) return;
-
-    const isProviderId = /^(f0)?\d+$/i.test(query);
-
-    if (isProviderId) {
-      const numericId = query.toLowerCase().startsWith('f0') ? query.slice(2) : query;
-      navigate(getProviderSectorsLink(numericId));
-    } else {
-      navigate(getSectorsByPieceLink(query));
-    }
+    navigate(getSearchLink(query));
   };
 
   return (

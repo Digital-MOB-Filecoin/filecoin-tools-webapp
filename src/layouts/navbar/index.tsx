@@ -4,7 +4,7 @@ import { useMatch, useNavigate } from 'react-router-dom';
 import { Option } from 'src/components/dropdown';
 import { Input } from 'src/components/input';
 import { useNetworks } from 'src/contexts/network-provider';
-import { ROUTES, getProviderSectorsLink, getSectorsByPieceLink } from 'src/routes';
+import { ROUTES, getSearchLink } from 'src/routes';
 
 import * as SC from './styles';
 
@@ -14,6 +14,7 @@ export function Navbar() {
   const isPiecePage = useMatch(ROUTES.SECTORS_BY_PIECE);
   const isProviderPage = useMatch(ROUTES.PROVIDER_SECTORS);
   const isSectorPage = useMatch(ROUTES.SECTOR);
+  const isSearchPage = useMatch(ROUTES.SEARCH);
 
   const navigate = useNavigate();
 
@@ -28,7 +29,7 @@ export function Navbar() {
     (option: Option) => {
       setNetwork(option.key);
 
-      if (isPiecePage || isProviderPage || isSectorPage) {
+      if (isPiecePage || isProviderPage || isSectorPage || isSearchPage) {
         navigate(ROUTES.INDEX);
       }
     },
@@ -39,17 +40,8 @@ export function Navbar() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const query = ((formData.get('search') as string) ?? '').trim();
-
     if (!query) return;
-
-    const isProviderId = /^(f0)?\d+$/i.test(query);
-
-    if (isProviderId) {
-      const numericId = query.toLowerCase().startsWith('f0') ? query.slice(2) : query;
-      navigate(getProviderSectorsLink(numericId));
-    } else {
-      navigate(getSectorsByPieceLink(query));
-    }
+    navigate(getSearchLink(query));
   };
 
   return (

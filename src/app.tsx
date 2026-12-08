@@ -16,7 +16,7 @@ function Routes() {
     { path: ROUTES.SECTORS_BY_PIECE, element: <PiecePage /> },
     { path: ROUTES.PROVIDER_SECTORS, element: <ProviderPage /> },
     { path: ROUTES.SECTOR, element: <SectorPage /> },
-    { path: '/search', element: <SearchPage /> },
+    { path: ROUTES.SEARCH, element: <SearchPage /> },
 
     { path: '*', element: <Navigate to="/" replace /> },
   ]);

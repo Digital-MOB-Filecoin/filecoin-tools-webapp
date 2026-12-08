@@ -29,10 +29,16 @@ interface Props {
   hasMore?: boolean;
   loadingMore?: boolean;
   filters?: ReactNode;
+  emptyContent?: ReactNode;
   [rest: string]: unknown;
 }
 
-const getTableRows = (status: Props['status'], rows: Props['rows'], columns: Props['columns']) => {
+const getTableRows = (
+  status: Props['status'],
+  rows: Props['rows'],
+  columns: Props['columns'],
+  emptyContent?: Props['emptyContent']
+) => {
   if (status === 'pending') {
     return (
       <SC.Tr>
@@ -57,7 +63,7 @@ const getTableRows = (status: Props['status'], rows: Props['rows'], columns: Pro
     return (
       <SC.Tr>
         <td colSpan={columns?.length || 1} style={{ textAlign: 'center', padding: '16px 8px' }}>
-          <div>No data</div>
+          {emptyContent ?? <div>No data</div>}
         </td>
       </SC.Tr>
     );
@@ -88,6 +94,7 @@ export function Table({
   hasMore,
   loadingMore,
   filters,
+  emptyContent,
   ...rest
 }: Props) {
   const [sortBy, setSortBy] = useState('');
@@ -149,7 +156,7 @@ export function Table({
               ))}
             </SC.TheadRow>
           </SC.Thead>
-          <SC.Tbody rowsMaxHeight={rowsMaxHeight}>{getTableRows(status, rows, columns)}</SC.Tbody>
+          <SC.Tbody rowsMaxHeight={rowsMaxHeight}>{getTableRows(status, rows, columns, emptyContent)}</SC.Tbody>
         </SC.Table>
       </SC.TableWrapper>
       {onLoadMore && (

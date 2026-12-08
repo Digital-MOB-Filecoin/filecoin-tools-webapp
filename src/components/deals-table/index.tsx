@@ -30,6 +30,7 @@ interface Props {
   error: boolean;
   title: string;
   filters?: ReactNode;
+  emptyContent?: ReactNode;
   hideColumns?: ColumnKey[];
   hasMore?: boolean;
   onLoadMore?: () => void;
@@ -43,6 +44,7 @@ export function SectorsTable({
   error,
   title,
   filters,
+  emptyContent,
   hideColumns = [],
   hasMore,
   onLoadMore,
@@ -123,6 +125,7 @@ export function SectorsTable({
       columns={visibleColumns.map((c) => ({ id: c.id, title: c.label }))}
       rows={rows}
       filters={combinedFilters}
+      emptyContent={emptyContent}
       onLoadMore={onLoadMore}
       hasMore={hasMore}
       loadingMore={loadingMore}

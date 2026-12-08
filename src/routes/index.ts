@@ -5,10 +5,14 @@ export const sectorIdPattern = ':sectorId';
 export const ROUTES = {
   INDEX: '/',
   ABOUT: '/about',
+  SEARCH: '/search',
   SECTORS_BY_PIECE: `/sectors/by-piece/${pieceCidPattern}`,
   PROVIDER_SECTORS: `/providers/${providerIdPattern}/sectors`,
   SECTOR: `/providers/${providerIdPattern}/sectors/${sectorIdPattern}`,
 };
+
+export const getSearchLink = (query: string) =>
+  `${ROUTES.SEARCH}?q=${encodeURIComponent(query)}`;
 
 export const getSectorsByPieceLink = (pieceCid: string) =>
   ROUTES.SECTORS_BY_PIECE.replace(pieceCidPattern, encodeURIComponent(pieceCid));
