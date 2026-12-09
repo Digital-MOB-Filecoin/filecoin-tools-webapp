@@ -4,6 +4,7 @@ import { AboutPage } from 'src/layouts/about-page';
 import { PiecePage } from 'src/layouts/client-page';
 import { DashboardPage } from 'src/layouts/dashboard-page';
 import { SectorPage } from 'src/layouts/deal-page';
+import { Footer } from 'src/layouts/footer';
 import { Navbar } from 'src/layouts/navbar';
 import { ProviderPage } from 'src/layouts/provider-page';
 import { SearchPage } from 'src/layouts/search-page';
@@ -27,6 +28,7 @@ export function App() {
     <>
       <Navbar />
       <Routes />
+      <Footer />
     </>
   );
 }
