@@ -51,7 +51,7 @@ export function PiecePage() {
             loadingMore={isFetchingNextPage}
             filters={
               <ToggleFilter
-                label="Show terminated sectors"
+                label="Include terminated sectors"
                 checked={showTerminated}
                 onChange={setShowTerminated}
               />

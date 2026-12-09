@@ -1,20 +1,16 @@
 import { SyntheticEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { SectorsTable } from 'src/components/deals-table';
-import { ToggleFilter } from 'src/components/toggle-filter';
-import { useLocalStorageToggle } from 'src/hooks/useLocalStorageToggle';
+import { MinersTable } from 'src/components/miners-table';
 import { Layout } from 'src/layouts/common/styles';
-import { useRecentSectors } from 'src/queries/useRecentSectors.ts';
+import { useProviders } from 'src/queries/useProviders.ts';
 import { getSearchLink } from 'src/routes';
 
 import * as SC from './styles';
 
 export function DashboardPage() {
   const navigate = useNavigate();
-  const [showTerminated, setShowTerminated] = useLocalStorageToggle('sectors-show-terminated');
-  const { data, status, isError, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useRecentSectors({ includeInactive: showTerminated });
+  const { data, status, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useProviders();
 
   const handleSearch = (e: SyntheticEvent<HTMLFormElement, SubmitEvent>) => {
     e.preventDefault();
@@ -52,22 +48,13 @@ export function DashboardPage() {
       </SC.TilesBg>
       <Layout as="main">
         <SC.TableContainer>
-          <SectorsTable
-            title="Recent sectors"
+          <MinersTable
             pages={data?.pages}
             status={status}
             error={isError}
             hasMore={hasNextPage}
             onLoadMore={() => fetchNextPage()}
             loadingMore={isFetchingNextPage}
-            storageKey="recent-sectors-columns"
-            filters={
-              <ToggleFilter
-                label="Show terminated sectors"
-                checked={showTerminated}
-                onChange={setShowTerminated}
-              />
-            }
           />
         </SC.TableContainer>
       </Layout>

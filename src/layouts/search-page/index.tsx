@@ -6,9 +6,8 @@ import { SectorsTable } from 'src/components/deals-table';
 import { ShareButton } from 'src/components/share-button';
 import { ToggleFilter } from 'src/components/toggle-filter';
 import { Layout } from 'src/layouts/common/styles';
-import { useProviderSectors } from 'src/queries/useProviderSectors.ts';
 import { useSectorsByPiece } from 'src/queries/useSectorsByPiece.ts';
-import { ROUTES } from 'src/routes';
+import { ROUTES, getProviderSectorsLink } from 'src/routes';
 
 import * as SC from './styles';
 
@@ -18,7 +17,6 @@ export function SearchPage() {
 
   const isProviderId = /^(f0)?\d+$/i.test(q);
   const numericId = isProviderId ? (q.toLowerCase().startsWith('f0') ? q.slice(2) : q) : '';
-  const displayId = isProviderId ? `f0${numericId}` : '';
   const decodedCid = isProviderId ? '' : decodeURIComponent(q);
 
   const [showTerminated, setShowTerminated] = useState(false);
@@ -28,14 +26,7 @@ export function SearchPage() {
     includeInactive: showTerminated,
   });
 
-  const providerQuery = useProviderSectors({
-    providerId: isProviderId ? numericId : undefined,
-    includeInactive: showTerminated,
-  });
-
-  const { data, status, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = isProviderId
-    ? providerQuery
-    : pieceQuery;
+  const { data, status, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = pieceQuery;
 
   const isEmpty =
     status === 'success' && !showTerminated && (data?.pages[0]?.data.length ?? 0) === 0;
@@ -53,30 +44,21 @@ export function SearchPage() {
     return <Navigate to={ROUTES.INDEX} replace />;
   }
 
+  if (isProviderId) {
+    return <Navigate to={getProviderSectorsLink(numericId)} replace />;
+  }
+
   return (
     <Layout as="main">
       <SC.SearchInfoContainer>
         <SC.FirstRow>
           <SC.IdContainer>
-            {isProviderId ? (
-              <>
-                <SC.H2>Storage Provider</SC.H2>
-                <SC.Subtitle>Provider ID</SC.Subtitle>
-                <SC.IdRow>
-                  <SC.H3>{displayId}</SC.H3>
-                  <CopyButton copyValue={displayId} />
-                </SC.IdRow>
-              </>
-            ) : (
-              <>
-                <SC.H2>Piece CID</SC.H2>
-                <SC.Subtitle>Sectors storing this piece</SC.Subtitle>
-                <SC.IdRow>
-                  <SC.H3 style={{ wordBreak: 'break-all' }}>{decodedCid}</SC.H3>
-                  <CopyButton copyValue={decodedCid} />
-                </SC.IdRow>
-              </>
-            )}
+            <SC.H2>Piece CID</SC.H2>
+            <SC.Subtitle>Sectors storing this piece</SC.Subtitle>
+            <SC.IdRow>
+              <SC.H3 style={{ wordBreak: 'break-all' }}>{decodedCid}</SC.H3>
+              <CopyButton copyValue={decodedCid} />
+            </SC.IdRow>
           </SC.IdContainer>
           <ShareButton link={window.location.href} />
         </SC.FirstRow>
@@ -88,14 +70,12 @@ export function SearchPage() {
             status={status}
             error={isError}
             emptyContent={emptyContent}
-            hideColumns={isProviderId ? ['actorId'] : undefined}
             hasMore={hasNextPage}
             onLoadMore={() => fetchNextPage()}
             loadingMore={isFetchingNextPage}
-            storageKey={isProviderId ? 'provider-sectors-columns' : undefined}
             filters={
               <ToggleFilter
-                label="Show terminated sectors"
+                label="Include terminated sectors"
                 checked={showTerminated}
                 onChange={setShowTerminated}
               />

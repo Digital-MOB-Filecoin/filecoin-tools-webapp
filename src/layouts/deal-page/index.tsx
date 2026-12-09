@@ -16,13 +16,23 @@ import { formatSectorSize } from 'src/utils/functions/format-sector-size.ts';
 
 import * as SC from './styles';
 
+const W_POST_PROVING_PERIOD = 2880;
+const W_POST_CHALLENGE_WINDOW = 60;
+
+function nextDeadlineEpoch(currentEpoch: number, offset: number, deadlineIdx: number): number {
+  const periodsElapsed = Math.floor((currentEpoch - offset) / W_POST_PROVING_PERIOD);
+  const periodStart = periodsElapsed * W_POST_PROVING_PERIOD + offset;
+  const open = periodStart + deadlineIdx * W_POST_CHALLENGE_WINDOW;
+  return open > currentEpoch ? open : open + W_POST_PROVING_PERIOD;
+}
+
 export function SectorPage() {
   const { providerId, sectorId } = useParams<{
     providerId: typeof providerIdPattern;
     sectorId: typeof sectorIdPattern;
   }>();
 
-  const { heightToDate } = useNetworks();
+  const { heightToDate, dateToHeight } = useNetworks();
 
   if (!providerId || !sectorId) {
     return <Navigate to={ROUTES.INDEX} />;
@@ -34,17 +44,33 @@ export function SectorPage() {
   const { data, error, isLoading, isError, isSuccess } = useSector({ providerId, sectorId });
   const { data: types } = useTypes();
 
+  const sector = data?.sector ?? null;
+  const provider = data?.provider ?? null;
+
+  const proveDeadlineEpoch =
+    sector?.deadlineIdx != null && provider != null
+      ? (() => {
+          const current = dateToHeight(new Date());
+          return current != null
+            ? nextDeadlineEpoch(current, provider.postCycleOffsetEpochs, sector.deadlineIdx!)
+            : null;
+        })()
+      : null;
+
   return (
     <Layout as="main">
       <SC.DealInfoContainer>
         <SC.FirstRow>
           <SC.DealIdContainer>
             <SC.H2>Sector</SC.H2>
-            <SC.DealId>Sector Number</SC.DealId>
             <SC.DealIdRow>
+              <SC.DealId>Provider</SC.DealId>
+              <SC.Link to={getProviderSectorsLink(numericId)}>{displayId}</SC.Link>
+              <CopyButton copyValue={displayId} />
+              <SC.DealId style={{ marginLeft: 8 }}>Sector Number</SC.DealId>
               <SC.H3>{sectorId}</SC.H3>
               <CopyButton copyValue={sectorId} />
-              {isSuccess && <Label status={data.isAlive ? 'active' : 'terminated'} />}
+              {isSuccess && <Label status={sector!.isAlive ? 'active' : 'terminated'} />}
             </SC.DealIdRow>
           </SC.DealIdContainer>
           <ShareButton link={window.location.href} />
@@ -71,11 +97,11 @@ export function SectorPage() {
             />
             <Card
               title="Piece CID"
-              value={data?.pieceCid ?? '--'}
+              value={sector?.pieceCid ?? '--'}
               valueAsNode={
-                data?.pieceCid ? (
-                  <SC.Link to={getSectorsByPieceLink(data.pieceCid)} title={data.pieceCid}>
-                    {data.pieceCid}
+                sector?.pieceCid ? (
+                  <SC.Link to={getSectorsByPieceLink(sector.pieceCid)} title={sector.pieceCid}>
+                    {sector.pieceCid}
                   </SC.Link>
                 ) : '--'
               }
@@ -84,29 +110,37 @@ export function SectorPage() {
             />
             <Card
               title="Alive"
-              value={data != null ? (data.isAlive ? 'Yes' : 'No') : '--'}
+              value={sector != null ? (sector.isAlive ? 'Yes' : 'No') : '--'}
               loading={isLoading}
             />
             <Card
               title="Proving"
-              value={data != null ? (data.isProving ? 'Yes' : 'No') : '--'}
+              value={sector != null ? (sector.isProving ? 'Yes' : 'No') : '--'}
               loading={isLoading}
             />
             <Card
-              title="Proving Window"
-              infoTooltip="Which of the 48 daily 30-minute windows (0–47) this sector submits its Proof-of-Spacetime in. Each window is 60 epochs (~30 min); the sector proves once every 2880 epochs (~24h)."
-              value={data?.deadlineIdx != null ? `${data.deadlineIdx} / 47` : '--'}
+              title="Prove Deadline"
+              infoTooltip="Next epoch at which this sector must submit a Proof-of-Spacetime, computed from the provider's post cycle offset and this sector's deadline window."
+              value={proveDeadlineEpoch != null ? String(proveDeadlineEpoch) : '--'}
+              valueAsNode={
+                proveDeadlineEpoch != null ? (
+                  <div>
+                    <div>{formatDate(heightToDate(proveDeadlineEpoch))}</div>
+                    <SC.SubValue>epoch {proveDeadlineEpoch}</SC.SubValue>
+                  </div>
+                ) : '--'
+              }
               loading={isLoading}
             />
             <Card
               title="Scheduled Expiry"
               infoTooltip="Chain epoch at which this sector is scheduled to expire."
-              value={data?.scheduledExpiryEpoch != null ? String(data.scheduledExpiryEpoch) : '--'}
+              value={sector?.scheduledExpiryEpoch != null ? String(sector.scheduledExpiryEpoch) : '--'}
               valueAsNode={
-                data?.scheduledExpiryEpoch != null ? (
+                sector?.scheduledExpiryEpoch != null ? (
                   <div>
-                    <div>{formatDate(heightToDate(data.scheduledExpiryEpoch))}</div>
-                    <SC.SubValue>epoch {data.scheduledExpiryEpoch}</SC.SubValue>
+                    <div>{formatDate(heightToDate(sector.scheduledExpiryEpoch))}</div>
+                    <SC.SubValue>epoch {sector.scheduledExpiryEpoch}</SC.SubValue>
                   </div>
                 ) : '--'
               }
@@ -114,37 +148,37 @@ export function SectorPage() {
             />
             <Card
               title="Sector Size"
-              value={formatSectorSize(data?.pieceLog2Size)}
+              value={formatSectorSize(sector?.pieceLog2Size)}
               loading={isLoading}
             />
             <Card
               title="Raw Power"
               infoTooltip="Raw byte power contributed by this sector to the network."
-              value={data != null ? formatFileSize(String(data.kibPower * 1024)) : '--'}
+              value={sector != null ? formatFileSize(String(sector.kibPower * 1024)) : '--'}
               loading={isLoading}
             />
             <Card
               title="Pledge"
               infoTooltip="Initial pledge collateral locked for this sector."
-              value={formatAttoFil(data?.afilPledge)}
+              value={formatAttoFil(sector?.afilPledge)}
               loading={isLoading}
             />
             <Card
               title="Last State Change"
               infoTooltip="Lifecycle event and chain epoch of the most recent state change for this sector."
-              value={data?.lifecycleEpoch ? String(data.lifecycleEpoch) : '--'}
+              value={sector?.lifecycleEpoch ? String(sector.lifecycleEpoch) : '--'}
               valueAsNode={
-                data ? (
+                sector ? (
                   <div>
-                    {data.lifecycleId > 0 && types?.sectorLifecycleTypes.get(data.lifecycleId) && (
+                    {sector.lifecycleId > 0 && types?.sectorLifecycleTypes.get(sector.lifecycleId) && (
                       <SC.EventTypeBadge style={{ marginBottom: 4 }}>
-                        {`Sector ${types.sectorLifecycleTypes.get(data.lifecycleId)}`}
+                        {`Sector ${types.sectorLifecycleTypes.get(sector.lifecycleId)}`}
                       </SC.EventTypeBadge>
                     )}
-                    {data.lifecycleEpoch ? (
+                    {sector.lifecycleEpoch ? (
                       <>
-                        <div>{formatDate(heightToDate(data.lifecycleEpoch))}</div>
-                        <SC.SubValue>epoch {data.lifecycleEpoch}</SC.SubValue>
+                        <div>{formatDate(heightToDate(sector.lifecycleEpoch))}</div>
+                        <SC.SubValue>epoch {sector.lifecycleEpoch}</SC.SubValue>
                       </>
                     ) : '--'}
                   </div>

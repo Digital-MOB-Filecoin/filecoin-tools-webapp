@@ -1,3 +1,5 @@
+import { NavLink } from 'react-router-dom';
+
 import styled from 'styled-components';
 
 import { sBody, themeColors, xlBody } from 'src/styles/global';
@@ -21,31 +23,21 @@ export const FirstRow = styled.div`
 export const SecondRow = styled.dl`
   display: grid;
   grid-gap: 16px;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(12, 1fr);
   margin-bottom: 48px;
 
   > div {
-    grid-column: span 2 / span 1;
-
-    &:nth-child(n + 4) {
-      grid-column: span 3 / span 1;
-    }
+    grid-column: span 4 / span 1;
   }
 
   @media screen and (max-width: 768px) {
     > div {
-      grid-column: span 3 / span 1;
-      &:nth-child(n + 4) {
-        grid-column: span 3 / span 1;
-      }
+      grid-column: span 6 / span 1;
     }
   }
   @media screen and (max-width: 480px) {
     > div {
-      grid-column: span 6 / span 1;
-      &:nth-child(n + 4) {
-        grid-column: span 6 / span 1;
-      }
+      grid-column: span 12 / span 1;
     }
   }
 `;
@@ -78,4 +70,17 @@ export const H3 = styled.h3`
 
 export const TableContainer = styled.div`
   margin: 64px 0;
+`;
+
+export const Link = styled(NavLink)`
+  color: ${themeColors.white.itself};
+
+  &:focus,
+  &:hover {
+    color: ${themeColors.gray['500']};
+  }
+
+  &:active {
+    color: ${themeColors.gray['600']};
+  }
 `;

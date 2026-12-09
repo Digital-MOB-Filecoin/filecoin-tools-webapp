@@ -80,7 +80,9 @@ export function SectorsTable({
         <CopyButton copyValue={item.sectorId} />
       </div>
     ),
-    pieceCid: item.pieceCid ? (
+    pieceCid: item.pieceId >= -100 && item.pieceId <= 0 ? (
+      <span style={{ color: 'inherit', opacity: 0.5 }}>Empty sector</span>
+    ) : item.pieceCid ? (
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <SC.Link to={getSectorsByPieceLink(item.pieceCid)} className="text-overflow" title={item.pieceCid}>
           {item.pieceCid.length > 16
