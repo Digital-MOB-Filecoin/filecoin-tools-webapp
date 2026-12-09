@@ -18,4 +18,5 @@ jobs:
           build-command: npm
           build-path: dist
           build-envs: |
-            VITE_API_URL=https://indexer-api.filecoin.tools/
+            VITE_API_URL_MAINNET=https://indexer-api.filecoin.tools/
+            VITE_API_URL_CALIBRATION=https://calibration.indexer-api.filecoin.tools/
