@@ -1,10 +1,15 @@
+import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 
 import { Card } from 'src/components/card';
 import { CopyButton } from 'src/components/copy-button';
+import { SectorsTable } from 'src/components/deals-table';
+import { Input } from 'src/components/input';
 import { ShareButton } from 'src/components/share-button';
+import { ToggleFilter } from 'src/components/toggle-filter';
 import { Layout } from 'src/layouts/common/styles';
 import { useProvider } from 'src/queries/useProvider.ts';
+import { useProviderSectors } from 'src/queries/useProviderSectors.ts';
 import { ROUTES, providerIdPattern } from 'src/routes';
 import { formatAttoFil } from 'src/utils/functions/format-attoFil.ts';
 import { formatFileSize } from 'src/utils/functions/format-filesize.ts';
@@ -16,6 +21,10 @@ export function ProviderPage() {
     providerId: typeof providerIdPattern;
   }>();
 
+  const [sectorIdInput, setSectorIdInput] = useState('');
+  const [sectorIdFilter, setSectorIdFilter] = useState('');
+  const [showTerminated, setShowTerminated] = useState(false);
+
   if (!providerId) {
     return <Navigate to={ROUTES.INDEX} />;
   }
@@ -24,6 +33,31 @@ export function ProviderPage() {
   const displayId = `f0${numericId}`;
 
   const { data: provider, isLoading } = useProvider({ providerId });
+
+  const {
+    data,
+    status,
+    isError,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useProviderSectors({
+    providerId,
+    sectorId: sectorIdFilter || undefined,
+    includeInactive: showTerminated,
+  });
+
+  const isEmpty =
+    status === 'success' && !showTerminated && (data?.pages[0]?.data.length ?? 0) === 0;
+
+  const emptyContent = isEmpty ? (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+      <span>No active sectors found.</span>
+      <SC.InactiveSearchButton variation="secondary" onClick={() => setShowTerminated(true)}>
+        Search including terminated sectors
+      </SC.InactiveSearchButton>
+    </div>
+  ) : undefined;
 
   return (
     <Layout as="main">
@@ -73,29 +107,60 @@ export function ProviderPage() {
           />
           <Card
             title="Pledge"
-            infoTooltip="Total locked pledge in attoFIL."
+            infoTooltip="Total locked pledge in FIL."
             value={formatAttoFil(provider?.afilPledge)}
             loading={isLoading}
           />
           <Card
             title="Vesting"
-            infoTooltip="Vesting funds in attoFIL."
+            infoTooltip="Vesting funds in FIL."
             value={formatAttoFil(provider?.afilVesting)}
             loading={isLoading}
           />
           <Card
             title="Precommit"
-            infoTooltip="Locked precommit funds in attoFIL."
+            infoTooltip="Locked precommit funds in FIL."
             value={formatAttoFil(provider?.afilPrecommit)}
             loading={isLoading}
           />
           <Card
             title="Fee Debt"
-            infoTooltip="Accumulated fee debt in attoFIL."
+            infoTooltip="Accumulated fee debt in FIL."
             value={formatAttoFil(provider?.afilFeeDebt)}
             loading={isLoading}
           />
         </SC.SecondRow>
+
+        <SC.TableContainer>
+          <SectorsTable
+            title="Sectors"
+            pages={data?.pages}
+            status={status}
+            error={isError}
+            emptyContent={emptyContent}
+            hasMore={hasNextPage}
+            onLoadMore={() => fetchNextPage()}
+            loadingMore={isFetchingNextPage}
+            storageKey="provider-sectors-columns"
+            filters={
+              <>
+                <Input
+                  placeholder="Sector number"
+                  value={sectorIdInput}
+                  onChange={(e) => setSectorIdInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && setSectorIdFilter(sectorIdInput)}
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                />
+                <ToggleFilter
+                  label="Include terminated sectors"
+                  checked={showTerminated}
+                  onChange={setShowTerminated}
+                />
+              </>
+            }
+          />
+        </SC.TableContainer>
       </SC.DealInfoContainer>
     </Layout>
   );

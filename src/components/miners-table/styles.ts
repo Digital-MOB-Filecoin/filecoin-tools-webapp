@@ -4,6 +4,12 @@ import styled from 'styled-components';
 
 import { themeColors } from 'src/styles/global';
 
+export const FiltersRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+`;
+
 export const Link = styled(NavLink)`
   color: ${themeColors.white.itself};
 

@@ -5,17 +5,16 @@ import { CopyButton } from 'src/components/copy-button';
 import { Label } from 'src/components/label';
 import { Table } from 'src/components/table';
 import { useColumnVisibility } from 'src/hooks/useColumnVisibility';
-import { getProviderSectorsLink, getSectorLink, getSectorsByPieceLink } from 'src/routes';
+import { getSectorLink, getSectorsByPieceLink } from 'src/routes';
 import { formatAttoFil } from 'src/utils/functions/format-attoFil.ts';
 import { formatFileSize } from 'src/utils/functions/format-filesize.ts';
 import { formatSectorSize } from 'src/utils/functions/format-sector-size.ts';
 
 import * as SC from './styles.ts';
 
-type ColumnKey = 'actorId' | 'sectorId' | 'pieceCid' | 'sectorSize' | 'isAlive' | 'kibPower' | 'afilPledge';
+type ColumnKey = 'sectorId' | 'pieceCid' | 'sectorSize' | 'isAlive' | 'kibPower' | 'afilPledge';
 
 const ALL_COLUMNS: { id: ColumnKey; label: string }[] = [
-  { id: 'actorId', label: 'Provider ID' },
   { id: 'sectorId', label: 'Sector Number' },
   { id: 'pieceCid', label: 'Piece CID' },
   { id: 'sectorSize', label: 'Sector Size' },
@@ -31,7 +30,6 @@ interface Props {
   title: string;
   filters?: ReactNode;
   emptyContent?: ReactNode;
-  hideColumns?: ColumnKey[];
   hasMore?: boolean;
   onLoadMore?: () => void;
   loadingMore?: boolean;
@@ -45,13 +43,12 @@ export function SectorsTable({
   title,
   filters,
   emptyContent,
-  hideColumns = [],
   hasMore,
   onLoadMore,
   loadingMore,
   storageKey,
 }: Props) {
-  const eligibleColumns = ALL_COLUMNS.filter((c) => !hideColumns.includes(c.id));
+  const eligibleColumns = ALL_COLUMNS;
 
   const { visibility, toggle } = useColumnVisibility(
     storageKey ?? '__sectors_table_noop__',
@@ -64,14 +61,6 @@ export function SectorsTable({
 
   const mapRow = (item: TSector) => ({
     id: `${item.actorId}-${item.sectorId}`,
-    actorId: (
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <SC.Link to={getProviderSectorsLink(item.actorId)} className="text-overflow">
-          f0{item.actorId}
-        </SC.Link>
-        <CopyButton copyValue={`f0${item.actorId}`} />
-      </div>
-    ),
     sectorId: (
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <SC.Link to={getSectorLink(item.actorId, item.sectorId)} className="text-overflow">

@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 
 import styled from 'styled-components';
 
+import { Button } from 'src/components/button';
 import { sBody, themeColors, xlBody } from 'src/styles/global';
 
 export const DealInfoContainer = styled.div`
@@ -70,6 +71,15 @@ export const H3 = styled.h3`
 
 export const TableContainer = styled.div`
   margin: 64px 0;
+`;
+
+export const InactiveSearchButton = styled(Button)`
+  color: ${themeColors.gray['500']};
+  border-color: ${themeColors.gray['500']};
+
+  &:hover {
+    color: ${themeColors.white.itself};
+  }
 `;
 
 export const Link = styled(NavLink)`

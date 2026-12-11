@@ -1,17 +1,21 @@
+import { ColumnPicker } from 'src/components/column-picker';
 import { CopyButton } from 'src/components/copy-button';
 import { Table } from 'src/components/table';
+import { useColumnVisibility } from 'src/hooks/useColumnVisibility';
 import { getProviderSectorsLink } from 'src/routes';
 import { formatAttoFil } from 'src/utils/functions/format-attoFil.ts';
 import { formatFileSize } from 'src/utils/functions/format-filesize.ts';
 
 import * as SC from './styles.ts';
 
-const COLUMNS = [
-  { id: 'actorId', title: 'Provider ID' },
-  { id: 'sectors', title: 'Sectors' },
-  { id: 'power', title: 'Raw Power' },
-  { id: 'pledge', title: 'Pledge' },
-  { id: 'feeDebt', title: 'Fee Debt' },
+type ColumnKey = 'actorId' | 'sectors' | 'power' | 'pledge' | 'feeDebt';
+
+const ALL_COLUMNS: { id: ColumnKey; label: string }[] = [
+  { id: 'actorId', label: 'Provider ID' },
+  { id: 'sectors', label: 'Sectors' },
+  { id: 'power', label: 'Raw Power' },
+  { id: 'pledge', label: 'Pledge' },
+  { id: 'feeDebt', label: 'Fee Debt' },
 ];
 
 interface Props {
@@ -24,6 +28,13 @@ interface Props {
 }
 
 export function MinersTable({ pages, status, error, hasMore, onLoadMore, loadingMore }: Props) {
+  const { visibility, toggle } = useColumnVisibility(
+    'miners-columns',
+    ALL_COLUMNS.map((c) => c.id)
+  );
+
+  const visibleColumns = ALL_COLUMNS.filter((c) => visibility[c.id] !== false);
+
   const mapRow = (item: TProvider) => ({
     id: item.actorId,
     actorId: (
@@ -45,13 +56,24 @@ export function MinersTable({ pages, status, error, hasMore, onLoadMore, loading
     data: page.data.map(mapRow),
   }));
 
+  const filters = (
+    <SC.FiltersRow>
+      <ColumnPicker
+        columns={ALL_COLUMNS}
+        visibility={visibility}
+        onToggle={(id) => toggle(id as ColumnKey)}
+      />
+    </SC.FiltersRow>
+  );
+
   return (
     <Table
       title="Miners"
       status={status}
       error={error}
-      columns={COLUMNS}
+      columns={visibleColumns.map((c) => ({ id: c.id, title: c.label }))}
       rows={rows}
+      filters={filters}
       onLoadMore={onLoadMore}
       hasMore={hasMore}
       loadingMore={loadingMore}
