@@ -73,6 +73,7 @@ export function SearchPage() {
             hasMore={hasNextPage}
             onLoadMore={() => fetchNextPage()}
             loadingMore={isFetchingNextPage}
+            storageKey="search-sectors-columns"
             filters={
               <ToggleFilter
                 label="Include terminated sectors"

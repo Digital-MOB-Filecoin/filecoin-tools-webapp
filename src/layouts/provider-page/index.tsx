@@ -137,6 +137,7 @@ export function ProviderPage() {
             pages={data?.pages}
             status={status}
             error={isError}
+            hideColumns={['actorId']}
             emptyContent={emptyContent}
             hasMore={hasNextPage}
             onLoadMore={() => fetchNextPage()}
