@@ -4,13 +4,21 @@ import { useNetworks } from 'src/contexts/network-provider';
 import * as assert from 'src/utils/assert';
 
 type TApiMeta = {
-  schema_version: unknown;
-  state: unknown;
-  state_base_of_epoch: number;
+  state_base_for_epoch: number;
+  state_base_for_unixtime: string;
+  state_root: string;
+  supply_max_afil: string;
+  consensus_min_bytes: number;
+  consensus_min_miners: number;
 };
 
 export type TMeta = {
-  stateBaseOfEpoch: number;
+  stateBaseForEpoch: number;
+  stateBaseForUnixtime: string;
+  stateRoot: string;
+  supplyMaxAfil: string;
+  consensusMinBytes: number;
+  consensusMinMiners: number;
 };
 
 export function useMeta() {
@@ -23,7 +31,14 @@ export function useMeta() {
       const response = await fetch(url);
       assert.ok(response.ok, "Failed to fetch 'meta'.");
       const result = (await response.json()) as TApiMeta;
-      return { stateBaseOfEpoch: result.state_base_of_epoch };
+      return {
+        stateBaseForEpoch: result.state_base_for_epoch,
+        stateBaseForUnixtime: result.state_base_for_unixtime,
+        stateRoot: result.state_root,
+        supplyMaxAfil: result.supply_max_afil,
+        consensusMinBytes: result.consensus_min_bytes,
+        consensusMinMiners: result.consensus_min_miners,
+      };
     },
     staleTime: Infinity,
   });
