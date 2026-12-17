@@ -18,7 +18,6 @@ export function Footer() {
         </SC.Item>
         {date && (
           <SC.Item>
-            <SC.Label>Indexed at</SC.Label>
             <SC.Value>{formatDate(date)}</SC.Value>
           </SC.Item>
         )}
