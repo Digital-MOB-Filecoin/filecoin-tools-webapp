@@ -5,7 +5,7 @@ export function formatAttoFil(value?: string): string {
   try {
     const atto = BigInt(value);
     const fil = Number((atto * 10_000n) / ONE_FIL) / 10_000;
-    return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 }).format(fil)} FIL`;
+    return `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 }).format(fil)} FIL`;
   } catch {
     return '--';
   }
