@@ -99,13 +99,15 @@ export function SectorPage() {
               title="Piece CID"
               value={sector?.pieceCid ?? '--'}
               valueAsNode={
-                sector?.pieceCid ? (
+                sector != null && sector.pieceId >= -100 && sector.pieceId <= 0 ? (
+                  <span style={{ opacity: 0.5 }}>Empty sector</span>
+                ) : sector?.pieceCid ? (
                   <SC.Link to={getSectorsByPieceLink(sector.pieceCid)} title={sector.pieceCid}>
                     {sector.pieceCid}
                   </SC.Link>
                 ) : '--'
               }
-              copyButton
+              copyButton={!(sector != null && sector.pieceId >= -100 && sector.pieceId <= 0)}
               loading={isLoading}
             />
             <Card
