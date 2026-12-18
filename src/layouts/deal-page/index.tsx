@@ -70,7 +70,7 @@ export function SectorPage() {
               <SC.DealId style={{ marginLeft: 8 }}>Sector Number</SC.DealId>
               <SC.H3>{sectorId}</SC.H3>
               <CopyButton copyValue={sectorId} />
-              {isSuccess && <Label status={sector!.isAlive ? 'active' : 'terminated'} />}
+              {isSuccess && <Label status={sector!.isAlive && sector!.isProving ? 'active' : sector!.isAlive ? 'not-proving' : 'terminated'} />}
             </SC.DealIdRow>
           </SC.DealIdContainer>
           <ShareButton link={window.location.href} />

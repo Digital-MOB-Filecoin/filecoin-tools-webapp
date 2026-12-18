@@ -93,7 +93,7 @@ export function SectorsTable({
       </div>
     ) : '—',
     sectorSize: formatSectorSize(item.pieceLog2Size),
-    isAlive: <Label status={item.isAlive ? 'active' : 'terminated'} />,
+    isAlive: <Label status={item.isAlive && item.isProving ? 'active' : item.isAlive ? 'not-proving' : 'terminated'} />,
     kibPower: formatFileSize(String(item.kibPower * 1024)),
     afilPledge: formatAttoFil(item.afilPledge),
   });

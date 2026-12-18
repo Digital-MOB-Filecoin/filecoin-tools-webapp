@@ -2,9 +2,9 @@ import styled from 'styled-components';
 
 import { sBody, themeColors } from 'src/styles/global';
 
-export const Container = styled.div<{ $status?: 'active' | 'inactive' | 'terminated' }>`
+export const Container = styled.div<{ $status?: 'active' | 'inactive' | 'terminated' | 'not-proving' }>`
   height: 24px;
-  width: 66px;
+  width: fit-content;
   padding: 4px 12px;
   display: flex;
   align-items: center;
