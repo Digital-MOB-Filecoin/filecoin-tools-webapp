@@ -20,7 +20,7 @@ const ALL_COLUMNS: { id: ColumnKey; label: string }[] = [
   { id: 'pieceCid', label: 'Piece CID' },
   { id: 'sectorSize', label: 'Sector Size' },
   { id: 'isAlive', label: 'State' },
-  { id: 'kibPower', label: 'Raw Power / Sector' },
+  { id: 'kibPower', label: 'Power / Sector' },
   { id: 'afilPledge', label: 'Pledge / Sector' },
 ];
 

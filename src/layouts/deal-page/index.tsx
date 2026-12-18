@@ -50,11 +50,11 @@ export function SectorPage() {
   const proveDeadlineEpoch =
     sector?.deadlineIdx != null && provider != null
       ? (() => {
-          const current = dateToHeight(new Date());
-          return current != null
-            ? nextDeadlineEpoch(current, provider.postCycleOffsetEpochs, sector.deadlineIdx!)
-            : null;
-        })()
+        const current = dateToHeight(new Date());
+        return current != null
+          ? nextDeadlineEpoch(current, provider.postCycleOffsetEpochs, sector.deadlineIdx!)
+          : null;
+      })()
       : null;
 
   return (
@@ -154,8 +154,8 @@ export function SectorPage() {
               loading={isLoading}
             />
             <Card
-              title="Raw Power"
-              infoTooltip="Raw byte power contributed by this sector to the network."
+              title="Power"
+              infoTooltip="Power contributed by this sector to the network."
               value={sector != null ? formatFileSize(String(sector.kibPower * 1024)) : '--'}
               loading={isLoading}
             />

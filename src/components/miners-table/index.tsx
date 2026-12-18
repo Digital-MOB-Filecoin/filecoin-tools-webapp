@@ -13,7 +13,7 @@ type ColumnKey = 'actorId' | 'sectors' | 'power' | 'pledge' | 'feeDebt';
 const ALL_COLUMNS: { id: ColumnKey; label: string }[] = [
   { id: 'actorId', label: 'Provider ID' },
   { id: 'sectors', label: 'Sectors' },
-  { id: 'power', label: 'Raw Power' },
+  { id: 'power', label: 'Power' },
   { id: 'pledge', label: 'Pledge' },
   { id: 'feeDebt', label: 'Fee Debt' },
 ];

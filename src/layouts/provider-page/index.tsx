@@ -94,14 +94,14 @@ export function ProviderPage() {
             loading={isLoading}
           />
           <Card
-            title="Sectors"
+            title="Active sectors"
             infoTooltip="Sector count reported via the f04 built-in actor."
             value={provider != null ? String(provider.sectorsPerF04) : '--'}
             loading={isLoading}
           />
           <Card
-            title="Raw Power"
-            infoTooltip="Raw byte power reported via the f04 built-in actor."
+            title="Power"
+            infoTooltip="Power reported via the f04 built-in actor."
             value={provider != null ? formatFileSize(String(provider.kibPowerPerF04 * 1024)) : '--'}
             loading={isLoading}
           />
